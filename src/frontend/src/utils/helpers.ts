@@ -1,7 +1,7 @@
 // GPS helpers
 export const OFFICE_LAT = 28.5897;
 export const OFFICE_LON = 77.1687;
-export const ALLOWED_RADIUS_M = 200;
+export const ALLOWED_RADIUS_M = 500;
 
 export function getDistance(
   lat1: number,
@@ -40,7 +40,8 @@ export async function checkOfficeLocation(): Promise<{
           OFFICE_LAT,
           OFFICE_LON,
         );
-        if (dist <= ALLOWED_RADIUS_M) {
+        const effectiveDist = Math.max(0, dist - pos.coords.accuracy);
+        if (effectiveDist <= ALLOWED_RADIUS_M) {
           resolve({ allowed: true });
         } else {
           resolve({

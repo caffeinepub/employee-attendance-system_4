@@ -248,7 +248,7 @@ export function EmployeeDashboard({ session }: EmployeeDashboardProps) {
         <div className="flex items-start gap-2 text-sm text-muted-foreground bg-muted/60 rounded-lg px-4 py-3">
           <MapPin size={15} className="mt-0.5 flex-shrink-0 text-accent" />
           <span>
-            Punch In/Out requires you to be within 100m of the office at Satya
+            Punch In/Out requires you to be within 500m of the office at Satya
             Niketan, New Delhi-110021.
           </span>
         </div>
