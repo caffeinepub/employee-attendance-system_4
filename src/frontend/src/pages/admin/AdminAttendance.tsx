@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -18,11 +18,24 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { CalendarDays, Download, Search } from "lucide-react";
+import {
+  CalendarDays,
+  Download,
+  LogIn,
+  LogOut,
+  Search,
+  ShieldCheck,
+} from "lucide-react";
 import { motion } from "motion/react";
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
 import { Status__1 } from "../../backend.d";
-import { useEmployeesList, useMyAttendances } from "../../hooks/useQueries";
+import {
+  useEmployeesList,
+  useMyAttendances,
+  usePunchIn,
+  usePunchOut,
+} from "../../hooks/useQueries";
 import {
   exportToCSV,
   nsToDateString,
@@ -51,6 +64,11 @@ export function AdminAttendance() {
   const [selectedEmp, setSelectedEmp] = useState<string>("all");
   const [selectedDept, setSelectedDept] = useState<string>("all");
   const [search, setSearch] = useState("");
+
+  // Admin manual punch state
+  const [manualPunchEmp, setManualPunchEmp] = useState<string>("");
+  const punchInMut = usePunchIn();
+  const punchOutMut = usePunchOut();
 
   const empCode =
     selectedEmp !== "all" ? selectedEmp : (employees?.[0]?.empCode ?? null);
@@ -91,6 +109,34 @@ export function AdminAttendance() {
     );
   };
 
+  const handleAdminPunchIn = async () => {
+    if (!manualPunchEmp) {
+      toast.error("Please select an employee.");
+      return;
+    }
+    try {
+      await punchInMut.mutateAsync(manualPunchEmp);
+      toast.success(`Punch In recorded for ${manualPunchEmp}.`);
+    } catch (e: any) {
+      toast.error(e?.message ?? "Punch In failed.");
+    }
+  };
+
+  const handleAdminPunchOut = async () => {
+    if (!manualPunchEmp) {
+      toast.error("Please select an employee.");
+      return;
+    }
+    try {
+      await punchOutMut.mutateAsync(manualPunchEmp);
+      toast.success(`Punch Out recorded for ${manualPunchEmp}.`);
+    } catch (e: any) {
+      toast.error(e?.message ?? "Punch Out failed.");
+    }
+  };
+
+  const isBusy = punchInMut.isPending || punchOutMut.isPending;
+
   return (
     <div className="p-4 md:p-6 space-y-5">
       <motion.div
@@ -114,6 +160,64 @@ export function AdminAttendance() {
             <Download size={16} /> Export CSV
           </Button>
         </div>
+      </motion.div>
+
+      {/* Admin Manual Punch Card */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.02 }}
+      >
+        <Card className="border-blue-200 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-800 shadow-card">
+          <CardHeader className="pb-3 pt-4 px-4">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-blue-800 dark:text-blue-300">
+              <ShieldCheck size={16} />
+              Admin Manual Punch (for GPS issues)
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="px-4 pb-4">
+            <div className="flex flex-wrap gap-3 items-end">
+              <div className="flex-1 min-w-48">
+                <Select
+                  value={manualPunchEmp}
+                  onValueChange={setManualPunchEmp}
+                >
+                  <SelectTrigger data-ocid="admin.manual_punch.employee.select">
+                    <SelectValue placeholder="Select employee..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(employees ?? []).map((emp) => (
+                      <SelectItem key={emp.empCode} value={emp.empCode}>
+                        {emp.name} ({emp.empCode})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button
+                onClick={handleAdminPunchIn}
+                disabled={isBusy || !manualPunchEmp}
+                className="gap-2 bg-green-600 hover:bg-green-700 text-white"
+                data-ocid="admin.manual_punch_in.button"
+              >
+                <LogIn size={15} /> Punch In
+              </Button>
+              <Button
+                onClick={handleAdminPunchOut}
+                disabled={isBusy || !manualPunchEmp}
+                variant="outline"
+                className="gap-2 border-orange-400 text-orange-700 hover:bg-orange-50"
+                data-ocid="admin.manual_punch_out.button"
+              >
+                <LogOut size={15} /> Punch Out
+              </Button>
+            </div>
+            <p className="text-xs text-blue-600 dark:text-blue-400 mt-2">
+              Use this when an employee cannot punch due to GPS/location
+              permission issues.
+            </p>
+          </CardContent>
+        </Card>
       </motion.div>
 
       <motion.div
