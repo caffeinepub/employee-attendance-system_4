@@ -1,0 +1,61 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --radius: 0.5rem;
+    /* Professional blue palette */
+    --background: 0.975 0.008 240;
+    --foreground: 0.18 0.03 254;
+    --card: 1 0 0;
+    --card-foreground: 0.18 0.03 254;
+    --popover: 1 0 0;
+    --popover-foreground: 0.18 0.03 254;
+    /* Deep navy blue as primary */
+    --primary: 0.38 0.15 264;
+    --primary-foreground: 0.98 0 0;
+    --secondary: 0.94 0.02 240;
+    --secondary-foreground: 0.28 0.08 264;
+    --muted: 0.95 0.01 240;
+    --muted-foreground: 0.5 0.04 254;
+    /* Medium blue accent */
+    --accent: 0.58 0.19 264;
+    --accent-foreground: 0.98 0 0;
+    --destructive: 0.55 0.22 27;
+    --destructive-foreground: 0.98 0 0;
+    --border: 0.9 0.015 240;
+    --input: 0.9 0.015 240;
+    --ring: 0.58 0.19 264;
+    --chart-1: 0.58 0.19 264;
+    --chart-2: 0.65 0.18 150;
+    --chart-3: 0.7 0.15 55;
+    --chart-4: 0.55 0.22 27;
+    --chart-5: 0.6 0.18 310;
+    /* Sidebar - deep navy */
+    --sidebar: 0.25 0.12 264;
+    --sidebar-foreground: 0.92 0.015 240;
+    --sidebar-primary: 0.58 0.19 264;
+    --sidebar-primary-foreground: 0.98 0 0;
+    --sidebar-accent: 0.32 0.1 264;
+    --sidebar-accent-foreground: 0.95 0.01 240;
+    --sidebar-border: 0.32 0.1 264;
+    --sidebar-ring: 0.58 0.19 264;
+    /* Custom semantic tokens */
+    --success: 0.62 0.17 150;
+    --success-foreground: 0.98 0 0;
+    --warning: 0.72 0.18 75;
+    --warning-foreground: 0.15 0.02 75;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
